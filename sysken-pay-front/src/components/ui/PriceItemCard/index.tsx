@@ -8,9 +8,11 @@ type Props = {
   quantity?: number;
   onDecrement?: () => void;
   onIncrement?: () => void;
+  /** 「＋」を押せなくする（数量が上限のとき） */
+  incrementDisabled?: boolean;
 };
 
-export const PriceItemCard = ({ title, price, onDelete, quantity, onDecrement, onIncrement }: Props) => {
+export const PriceItemCard = ({ title, price, onDelete, quantity, onDecrement, onIncrement, incrementDisabled }: Props) => {
   const showStepper = quantity !== undefined && onDecrement && onIncrement;
 
   return (
@@ -38,7 +40,13 @@ export const PriceItemCard = ({ title, price, onDelete, quantity, onDecrement, o
           <span className={styles.quantity} aria-live="polite">
             {quantity}
           </span>
-          <button className={styles.stepButton} onClick={onIncrement} type="button" aria-label="1個増やす">
+          <button
+            className={styles.stepButton}
+            onClick={onIncrement}
+            type="button"
+            aria-label="1個増やす"
+            disabled={incrementDisabled}
+          >
             ＋
           </button>
         </div>

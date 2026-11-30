@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ItemList } from "@/components/features/buy/ItemList";
-import type { CartItem } from "@/store/useCartStore";
+import { MAX_QUANTITY, type CartItem } from "@/store/useCartStore";
 
 const cola: CartItem = { item: { item_id: 1, item_name: "コーラ", price: 100, jan_code: "111" }, quantity: 2 };
 const tea: CartItem = { item: { item_id: 2, item_name: "お茶", price: 150, jan_code: "222" }, quantity: 1 };
@@ -35,5 +35,16 @@ describe("ItemList（数量ステッパー）", () => {
     expect(onIncrement).toHaveBeenLastCalledWith(tea.item);
     expect(onDecrement).toHaveBeenCalledTimes(1);
     expect(onIncrement).toHaveBeenCalledTimes(1);
+  });
+
+  it("数量が上限のときだけ「＋」を押せない", () => {
+    const full: CartItem = { ...cola, quantity: MAX_QUANTITY };
+    const onIncrement = vi.fn();
+    render(<ItemList Items={[full, tea]} onDecrement={() => {}} onIncrement={onIncrement} />);
+    const [fullPlus, teaPlus] = screen.getAllByRole("button", { name: "1個増やす" });
+    expect((fullPlus as HTMLButtonElement).disabled).toBe(true);
+    expect((teaPlus as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(fullPlus);
+    expect(onIncrement).not.toHaveBeenCalled();
   });
 });

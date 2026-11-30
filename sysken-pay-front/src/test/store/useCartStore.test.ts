@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { useCartStore } from "@/store/useCartStore";
+import { MAX_QUANTITY, useCartStore } from "@/store/useCartStore";
 import type { Item } from "@/store/useCartStore";
 
 const item1: Item = { item_id: 1, item_name: "コーラ", price: 100, jan_code: "111" };
@@ -70,5 +70,29 @@ describe("useCartStore", () => {
     useCartStore.getState().addItem(item2);
     useCartStore.getState().clearCart();
     expect(useCartStore.getState().cartItems).toEqual([]);
+  });
+
+  it("addItem: 上限（99個）を超えては増えない", () => {
+    useCartStore.setState({ cartItems: [{ item: item1, quantity: MAX_QUANTITY - 1 }] });
+    useCartStore.getState().addItem(item1);
+    expect(useCartStore.getState().cartItems[0].quantity).toBe(MAX_QUANTITY);
+    useCartStore.getState().addItem(item1);
+    useCartStore.getState().addItem(item1);
+    expect(useCartStore.getState().cartItems).toEqual([{ item: item1, quantity: MAX_QUANTITY }]);
+  });
+
+  it("addItem: 上限の商品があっても、ほかの商品は追加できる", () => {
+    useCartStore.setState({ cartItems: [{ item: item1, quantity: MAX_QUANTITY }] });
+    useCartStore.getState().addItem(item2);
+    expect(useCartStore.getState().cartItems).toEqual([
+      { item: item1, quantity: MAX_QUANTITY },
+      { item: item2, quantity: 1 },
+    ]);
+  });
+
+  it("decrementItem: 上限から1つ減らせる", () => {
+    useCartStore.setState({ cartItems: [{ item: item1, quantity: MAX_QUANTITY }] });
+    useCartStore.getState().decrementItem(1);
+    expect(useCartStore.getState().cartItems[0].quantity).toBe(MAX_QUANTITY - 1);
   });
 });

@@ -75,7 +75,7 @@ src/
 │   │   ├── Input/              # テキスト入力（react-aria）
 │   │   ├── ArrowButton/        # prev / next ナビゲーションボタン
 │   │   ├── PriceLabel/         # ラベル + 金額表示
-│   │   ├── PriceItemCard/      # 商品名・金額・削除ボタン
+│   │   ├── PriceItemCard/      # 商品名・金額・数量ステッパー（− 数量 ＋）または削除ボタン
 │   │   ├── CompletionModal/    # 登録・更新完了モーダル
 │   │   ├── ConfirmDialog/      # 確認ダイアログ
 │   │   ├── BarcodeReader/      # バーコード入力UI（Enterで確定）

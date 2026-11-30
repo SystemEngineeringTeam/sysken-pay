@@ -1,4 +1,4 @@
-import type { CartItem, Item } from "../../../../store/useCartStore";
+import { MAX_QUANTITY, type CartItem, type Item } from "../../../../store/useCartStore";
 import { PriceItemCard } from "../../../ui/PriceItemCard";
 import styles from "./ItemList.module.scss";
 
@@ -32,6 +32,7 @@ export const ItemList = ({ Items, onDecrement, onIncrement, title = "ご購入�
             quantity={quantity}
             onDecrement={() => onDecrement(item.item_id ?? 0)}
             onIncrement={() => onIncrement(item)}
+            incrementDisabled={quantity >= MAX_QUANTITY}
           />
         ))}
       </div>
