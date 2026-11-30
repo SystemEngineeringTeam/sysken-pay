@@ -4,12 +4,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sysken-pay-api/app/domain/derrors"
 	domainmember "sysken-pay-api/app/domain/object/member"
 	"sysken-pay-api/app/domain/object/purchase"
 	domainuser "sysken-pay-api/app/domain/object/user"
 	"sysken-pay-api/app/domain/repository"
 	domainservice "sysken-pay-api/app/domain/service/purchase"
 )
+
+// MaxQuantity は1回の購入で、同じ商品を買える個数の上限（フロントのカートの上限と同じ）。
+// 取り消しには使わない（上限を入れる前の購入も取り消せるように）。
+const MaxQuantity = 99
 
 // ErrItemNotFound は購入対象の商品が存在しない場合に返されます（ハンドラ側で404にマッピングされる）。
 var ErrItemNotFound = errors.New("item not found")
@@ -62,6 +67,9 @@ func (s *CreatePurchaseServiceImpl) CreatePurchase(
 		pi, err := purchase.NewPurchaseItem(input.ItemID, input.Quantity)
 		if err != nil {
 			return nil, err
+		}
+		if input.Quantity > MaxQuantity {
+			return nil, derrors.Invalid(fmt.Sprintf("quantity must be at most %d", MaxQuantity))
 		}
 		items[i] = pi
 

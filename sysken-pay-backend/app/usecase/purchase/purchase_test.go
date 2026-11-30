@@ -3,6 +3,7 @@ package purchase
 import (
 	"context"
 	"errors"
+	"sysken-pay-api/app/domain/derrors"
 	"testing"
 	"time"
 
@@ -411,5 +412,47 @@ func TestCreatePurchase_StoppedOrMissingUser(t *testing.T) {
 	}
 	if called {
 		t.Error("利用停止した人・いない人の購入を保存した")
+	}
+}
+
+// 1つの商品の数量が上限（99）を超えたら、残高や商品を調べる前に不正な入力として断る
+func TestCreatePurchase_QuantityOverMax(t *testing.T) {
+	inputs := []PurchaseItemInput{{ItemID: 1, Quantity: MaxQuantity + 1}}
+	itemRepo := &mockItemRepo{
+		getByIDFunc: func(_ context.Context, id int) (*domainitem.Item, error) {
+			t.Error("商品を調べる前に断るはず")
+			return newTestItem(1), nil
+		},
+	}
+	purchaseRepo := &mockPurchaseRepo{
+		createFunc: func(_ context.Context, p *domainpurchase.Purchase) (*domainpurchase.Purchase, error) {
+			t.Error("購入は作られないはず")
+			return p, nil
+		},
+	}
+
+	uc := NewCreatePurchaseUseCase(purchaseRepo, itemRepo, &mockBalanceRepo{}, activeMember(), &mockTxManager{})
+	if _, err := uc.CreatePurchase(context.Background(), "user-1", inputs); !errors.Is(err, derrors.ErrInvalidInput) {
+		t.Errorf("quantity over max should return ErrInvalidInput, got: %v", err)
+	}
+}
+
+func TestCreatePurchase_QuantityAtMax(t *testing.T) {
+	inputs := []PurchaseItemInput{{ItemID: 1, Quantity: MaxQuantity}}
+	itemRepo := &mockItemRepo{
+		getByIDFunc: func(_ context.Context, id int) (*domainitem.Item, error) { return newTestItem(10), nil },
+	}
+	balanceRepo := &mockBalanceRepo{
+		getBalanceFunc: func(_ context.Context, userID string) (*domainbalance.Balance, error) {
+			return newTestBalance(userID, 10000), nil
+		},
+	}
+	purchaseRepo := &mockPurchaseRepo{
+		createFunc: func(_ context.Context, p *domainpurchase.Purchase) (*domainpurchase.Purchase, error) { return p, nil },
+	}
+
+	uc := NewCreatePurchaseUseCase(purchaseRepo, itemRepo, balanceRepo, activeMember(), &mockTxManager{})
+	if _, err := uc.CreatePurchase(context.Background(), "user-1", inputs); err != nil {
+		t.Fatalf("quantity=%d should succeed: %v", MaxQuantity, err)
 	}
 }

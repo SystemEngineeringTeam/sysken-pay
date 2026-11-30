@@ -1376,7 +1376,7 @@ components:
         quantity:
           type: integer
           minimum: 1
-          description: 数量
+          description: 数量（購入では1つの商品につき99個まで。取り消しには上限なし）
 
     PostPurchaseRequest:
       type: object
