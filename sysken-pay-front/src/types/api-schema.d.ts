@@ -529,7 +529,7 @@ export interface components {
         PurchaseItem: {
             /** @description 商品ID */
             item_id: number;
-            /** @description 数量 */
+            /** @description 数量（購入では1つの商品につき99個まで。取り消しには上限なし） */
             quantity: number;
         };
         PostPurchaseRequest: {
