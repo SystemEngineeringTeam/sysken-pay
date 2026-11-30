@@ -110,6 +110,17 @@
     transform: scale(0.93);
     opacity: 0.9;
   }
+
+  &:disabled {
+    opacity: 0.35;
+    box-shadow: none;
+    cursor: not-allowed;
+
+    &:active {
+      transform: none;
+      opacity: 0.35;
+    }
+  }
 }
 
 .quantity {
