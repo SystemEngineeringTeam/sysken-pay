@@ -17,15 +17,15 @@ const sampleItems: CartItem[] = [
 ];
 
 export const Default: Story = {
-  args: { Items: sampleItems, onDelete: () => {} },
+  args: { Items: sampleItems, onDecrement: () => {}, onIncrement: () => {} },
 };
 
 export const Empty: Story = {
   name: "カートが空",
-  args: { Items: [], onDelete: () => {} },
+  args: { Items: [], onDecrement: () => {}, onIncrement: () => {} },
 };
 
 export const SingleItem: Story = {
   name: "1商品",
-  args: { Items: [sampleItems[0]], onDelete: () => {} },
+  args: { Items: [sampleItems[0]], onDecrement: () => {}, onIncrement: () => {} },
 };

@@ -78,3 +78,44 @@
   font-size: 2rem;
   font-weight: normal;
 }
+
+.stepper {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: $gray-10;
+  border-radius: 9999px;
+  padding: 0.75rem;
+}
+
+.stepButton {
+  width: 6rem;
+  height: 6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $white;
+  color: $gray-100;
+  font-size: 3.25rem;
+  font-weight: bold;
+  line-height: 1;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0.125rem 0.25rem $shadow-20;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+
+  &:active {
+    transform: scale(0.93);
+    opacity: 0.9;
+  }
+}
+
+.quantity {
+  min-width: 4rem;
+  text-align: center;
+  font-size: 3rem;
+  font-weight: bold;
+  color: $gray-100;
+}

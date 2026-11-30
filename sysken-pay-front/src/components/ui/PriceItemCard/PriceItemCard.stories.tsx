@@ -19,6 +19,17 @@ export const WithDelete: Story = {
   },
 };
 
+export const WithStepper: Story = {
+  name: "数量ステッパー（− 2 ＋）",
+  args: {
+    title: "コカ・コーラ",
+    price: 200,
+    quantity: 2,
+    onDecrement: () => alert("−"),
+    onIncrement: () => alert("＋"),
+  },
+};
+
 export const WithoutDelete: Story = {
   name: "削除ボタンなし",
   args: {

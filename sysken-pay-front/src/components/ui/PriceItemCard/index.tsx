@@ -4,9 +4,15 @@ type Props = {
   title: string;
   price: number;
   onDelete?: () => void;
+  /** 数量ステッパー（− 3 ＋）。quantity と onDecrement / onIncrement をそろえて渡すと、削除ボタンの代わりに出る */
+  quantity?: number;
+  onDecrement?: () => void;
+  onIncrement?: () => void;
 };
 
-export const PriceItemCard = ({ title, price, onDelete }: Props) => {
+export const PriceItemCard = ({ title, price, onDelete, quantity, onDecrement, onIncrement }: Props) => {
+  const showStepper = quantity !== undefined && onDecrement && onIncrement;
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.card}>
@@ -19,15 +25,29 @@ export const PriceItemCard = ({ title, price, onDelete }: Props) => {
         </div>
       </div>
 
-      {/* 削除ボタン */}
-      {onDelete && (
-        <button
-          className={styles.deleteButton}
-          onClick={onDelete}
-          type="button"
-        >
-          削除<span className={styles.closeIcon}>✕</span>
-        </button>
+      {showStepper ? (
+        <div className={styles.stepper}>
+          <button
+            className={styles.stepButton}
+            onClick={onDecrement}
+            type="button"
+            aria-label={quantity <= 1 ? "削除" : "1個減らす"}
+          >
+            −
+          </button>
+          <span className={styles.quantity} aria-live="polite">
+            {quantity}
+          </span>
+          <button className={styles.stepButton} onClick={onIncrement} type="button" aria-label="1個増やす">
+            ＋
+          </button>
+        </div>
+      ) : (
+        onDelete && (
+          <button className={styles.deleteButton} onClick={onDelete} type="button">
+            削除<span className={styles.closeIcon}>✕</span>
+          </button>
+        )
       )}
     </div>
   );
