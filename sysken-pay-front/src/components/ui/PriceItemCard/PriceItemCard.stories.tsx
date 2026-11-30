@@ -19,13 +19,14 @@ export const WithDelete: Story = {
   },
 };
 
-export const WithDecrement: Story = {
-  name: "−1 ボタン（2個以上のとき）",
+export const WithStepper: Story = {
+  name: "数量ステッパー（− 2 ＋）",
   args: {
-    title: "コカ・コーラ × 2",
+    title: "コカ・コーラ",
     price: 200,
-    onDelete: () => alert("−1"),
-    deleteLabel: "−1",
+    quantity: 2,
+    onDecrement: () => alert("−"),
+    onIncrement: () => alert("＋"),
   },
 };
 

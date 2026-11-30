@@ -1,14 +1,13 @@
-import type { CartItem } from "../../../../store/useCartStore";
+import type { CartItem, Item } from "../../../../store/useCartStore";
 import { PriceItemCard } from "../../../ui/PriceItemCard";
 import styles from "./ItemList.module.scss";
 
 type Props = {
   Items: CartItem[];
-  /**
-   * ボタンを押したとき。数量を1つ減らす処理を渡す（1個なら行が消える想定）。
-   * 表示は、2個以上なら「−1」、1個なら「削除」にする
-   */
-  onDelete: (itemId: number) => void;
+  /** 「−」を押したとき。数量を1つ減らす処理を渡す（1個のときは行が消える） */
+  onDecrement: (itemId: number) => void;
+  /** 「＋」を押したとき。数量を1つ増やす処理を渡す */
+  onIncrement: (item: Item) => void;
   /** 上に出す見出し */
   title?: string;
   /** 見出しを青い帯にして目立たせる（次にやることを案内したいとき） */
@@ -17,7 +16,7 @@ type Props = {
   icon?: string;
 };
 
-export const ItemList = ({ Items, onDelete, title = "ご購入内容を確認してください", emphasis = false, icon }: Props) => {
+export const ItemList = ({ Items, onDecrement, onIncrement, title = "ご購入内容を確認してください", emphasis = false, icon }: Props) => {
   return (
     <div className={styles.container}>
       <div className={styles.heading}>
@@ -28,10 +27,11 @@ export const ItemList = ({ Items, onDelete, title = "ご購入内容を確認し
         {Items.map(({ item, quantity }) => (
           <PriceItemCard
             key={item.item_id}
-            title={`${item.item_name ?? ""} × ${quantity}`}
+            title={item.item_name ?? ""}
             price={(item.price ?? 0) * quantity}
-            onDelete={() => onDelete(item.item_id ?? 0)}
-            deleteLabel={quantity >= 2 ? "−1" : undefined}
+            quantity={quantity}
+            onDecrement={() => onDecrement(item.item_id ?? 0)}
+            onIncrement={() => onIncrement(item)}
           />
         ))}
       </div>
